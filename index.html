@@ -134,11 +134,11 @@
       <section class="card">
         <h2>輸入成本與目標</h2>
         <div class="field"><label for="itemName">商品名稱（選填）</label><input type="text" id="itemName" placeholder="例如：保溫杯 500ml" /></div>
-        <div class="field"><label for="price">商品售價 (NT$)</label><input type="number" id="price" value="1000" min="0" step="1" oninput="calculate()" /></div>
-        <div class="field"><label for="cost">進貨成本 (NT$)</label><input type="number" id="cost" value="450" min="0" step="1" oninput="calculate()" /></div>
-        <div class="field"><label for="feeRate">平台抽成百分比 (%)</label><input type="number" id="feeRate" value="5" min="0" max="99.9" step="0.1" oninput="calculate()" /></div>
-        <div class="field"><label for="shipping">運費 (NT$)</label><input type="number" id="shipping" value="60" min="0" step="1" oninput="calculate()" /></div>
-        <div class="field"><label for="targetMargin">目標毛利率 (%)</label><input type="number" id="targetMargin" value="30" min="0" max="99.9" step="0.1" /></div>
+        <div class="field"><label for="price">商品售價 (NT$)</label><input type="number" id="price" placeholder="請輸入售價" min="0" step="1" oninput="calculate()" /></div>
+        <div class="field"><label for="cost">進貨成本 (NT$)</label><input type="number" id="cost" placeholder="請輸入成本" min="0" step="1" oninput="calculate()" /></div>
+        <div class="field"><label for="feeRate">平台抽成百分比 (%)</label><input type="number" id="feeRate" placeholder="例如：5" min="0" max="99.9" step="0.1" oninput="calculate()" /></div>
+        <div class="field"><label for="shipping">運費 (NT$)</label><input type="number" id="shipping" placeholder="請輸入運費" min="0" step="1" oninput="calculate()" /></div>
+        <div class="field"><label for="targetMargin">目標毛利率 (%)</label><input type="number" id="targetMargin" placeholder="例如：30" min="0" max="99.9" step="0.1" /></div>
         <div class="btn-group">
           <button class="btn-primary" type="button" id="calcBtn" onclick="calculate()">計算利潤</button>
           <button class="btn-secondary" type="button" onclick="resetForm()">重設</button>
@@ -252,6 +252,11 @@
       const cost = readNum('cost');
       const feeRate = readNum('feeRate') / 100;
       const shipping = readNum('shipping');
+      const rawMargin = document.getElementById('targetMargin').value.trim();
+      if (rawMargin === '') {
+        showAlert('請先輸入目標毛利率，再按「依毛利率反推售價」。');
+        return;
+      }
       const targetMargin = readNum('targetMargin') / 100;
       const denominator = 1 - feeRate - targetMargin;
       if (denominator <= 0) {
@@ -265,11 +270,11 @@
 
     function resetForm() {
       document.getElementById('itemName').value = '';
-      document.getElementById('price').value = '1000';
-      document.getElementById('cost').value = '450';
-      document.getElementById('feeRate').value = '5';
-      document.getElementById('shipping').value = '60';
-      document.getElementById('targetMargin').value = '30';
+      document.getElementById('price').value = '';
+      document.getElementById('cost').value = '';
+      document.getElementById('feeRate').value = '';
+      document.getElementById('shipping').value = '';
+      document.getElementById('targetMargin').value = '';
       calculate();
     }
 
@@ -325,7 +330,7 @@
       document.getElementById('cost').value = String(rec.cost);
       document.getElementById('feeRate').value = String(rec.feeRate);
       document.getElementById('shipping').value = String(rec.shipping);
-      document.getElementById('targetMargin').value = String(rec.targetMargin || 30);
+      document.getElementById('targetMargin').value = String(rec.targetMargin || '');
       calculate();
       setDrawerOpen(false);
     }
@@ -366,4 +371,3 @@
   </script>
 </body>
 </html>
-
