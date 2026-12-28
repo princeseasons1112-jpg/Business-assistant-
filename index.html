@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>電商利潤計算機</title>
+  <title>電商利潤計算機（支援反推售價）</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -13,15 +13,9 @@
       --border: #e5e7eb;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --cost: #6366f1;
-      --fee: #f59e0b;
-      --ship: #0ea5e9;
-      --profit: #10b981;
       --loss: #ef4444;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       background: var(--bg);
@@ -29,59 +23,22 @@
       padding: 32px 16px;
       line-height: 1.5;
     }
-
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
-    header {
-      margin-bottom: 24px;
-    }
-    header h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-    }
-    header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-top: 4px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 720px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
+    .container { max-width: 940px; margin: 0 auto; }
+    header { margin-bottom: 24px; }
+    header h1 { font-size: 1.75rem; font-weight: 700; }
+    header p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--card);
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
       border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
     }
-
-    .card h2 {
-      font-size: 1.1rem;
-      margin-bottom: 16px;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
+    .card h2 { font-size: 1.1rem; margin-bottom: 16px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
     .field input {
       width: 100%;
       padding: 10px 12px;
@@ -89,71 +46,34 @@
       border-radius: 10px;
       font-size: 1rem;
       outline: none;
-      transition: border-color 0.2s;
     }
-
-    .field input:focus {
-      border-color: var(--primary);
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 10px;
-      margin-top: 20px;
-    }
-
+    .field input:focus { border-color: var(--primary); }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     button {
-      flex: 1;
-      padding: 11px;
+      flex: 1 1 140px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: none;
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
     }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
+    .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-secondary {
-      background: #e5e7eb;
-      color: var(--text);
-    }
-    .btn-secondary:hover { background: #d1d5db; }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
+    .btn-accent { background: #0f766e; color: #fff; }
+    .btn-accent:hover { background: #115e59; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
     .metric-box {
       padding: 14px;
       border-radius: 12px;
       background: #f9fafb;
       border: 1px solid var(--border);
     }
-    .metric-box.loss {
-      background: #fef2f2;
-      border-color: #fecaca;
-      color: var(--loss);
-    }
-    .metric-box .label {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .metric-box.loss { background: #fef2f2; border-color: #fecaca; color: var(--loss); }
+    .metric-box .label { font-size: 0.85rem; color: var(--muted); }
     .metric-box.loss .label { color: #b91c1c; }
-    .metric-box .value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
+    .metric-box .value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
     .alert {
       display: none;
       background: #fef2f2;
@@ -164,86 +84,55 @@
       font-size: 0.9rem;
       margin-bottom: 16px;
     }
-
-    /* 原生 SVG 甜甜圈圖 */
-    .chart-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    svg.donut {
-      width: 210px;
-      height: 210px;
-      transform: rotate(-90deg);
-    }
-
-    .legend {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px 16px;
-      font-size: 0.9rem;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .legend-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .chart-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    svg.donut { width: 210px; height: 210px; transform: rotate(-90deg); }
+    .legend { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 0.9rem; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .legend-left { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>電商利潤計算機</h1>
-      <p>純原生 HTML/CSS/SVG，無須網路或外部套件即可即時計算與繪圖</p>
+      <p>支援「售價算利潤」與「目標毛利率反推售價」雙向試算</p>
     </header>
 
     <div class="grid">
-      <!-- 左側輸入區 -->
       <section class="card">
-        <h2>輸入成本參數</h2>
+        <h2>輸入成本與目標</h2>
         <div class="field">
           <label for="price">商品售價 (NT$)</label>
-          <input type="number" id="price" value="1000" min="0" />
+          <input type="number" id="price" value="1000" min="0" step="1" />
         </div>
         <div class="field">
           <label for="cost">進貨成本 (NT$)</label>
-          <input type="number" id="cost" value="450" min="0" />
+          <input type="number" id="cost" value="450" min="0" step="1" />
         </div>
         <div class="field">
           <label for="feeRate">平台抽成百分比 (%)</label>
-          <input type="number" id="feeRate" value="5" min="0" max="100" step="0.1" />
+          <input type="number" id="feeRate" value="5" min="0" max="99" step="0.1" />
         </div>
         <div class="field">
           <label for="shipping">運費 (NT$)</label>
-          <input type="number" id="shipping" value="60" min="0" />
+          <input type="number" id="shipping" value="60" min="0" step="1" />
         </div>
+        <div class="field">
+          <label for="targetMargin">目標毛利率 (%) — 按「反推售價」會自動更新上方售價</label>
+          <input type="number" id="targetMargin" value="30" min="0" max="99" step="0.1" />
+        </div>
+
         <div class="btn-group">
           <button class="btn-primary" id="calcBtn">計算利潤</button>
+          <button class="btn-accent" id="reverseBtn">依毛利率反推售價</button>
           <button class="btn-secondary" id="resetBtn">重設</button>
         </div>
       </section>
 
-      <!-- 右側結果與圖表區 -->
       <section class="card">
         <h2>利潤與成本結構</h2>
-        <div id="alertBox" class="alert">目前處於虧損狀態，請檢視售價或成本結構。</div>
+        <div id="alertBox" class="alert"></div>
 
         <div class="metrics">
           <div class="metric-box" id="profitBox">
@@ -251,14 +140,13 @@
             <div class="value" id="netProfitText">NT$ 0</div>
           </div>
           <div class="metric-box" id="marginBox">
-            <div class="label">毛利率</div>
+            <div class="label">實際毛利率</div>
             <div class="value" id="marginText">0%</div>
           </div>
         </div>
 
         <div class="chart-wrap">
           <svg class="donut" viewBox="0 0 120 120" id="donutChart">
-            <!-- 底圈 -->
             <circle cx="60" cy="60" r="46" fill="none" stroke="#e5e7eb" stroke-width="20"></circle>
           </svg>
           <div class="legend" id="legend"></div>
@@ -272,6 +160,8 @@
     const costEl = document.getElementById('cost');
     const feeRateEl = document.getElementById('feeRate');
     const shippingEl = document.getElementById('shipping');
+    const targetMarginEl = document.getElementById('targetMargin');
+
     const netProfitText = document.getElementById('netProfitText');
     const marginText = document.getElementById('marginText');
     const profitBox = document.getElementById('profitBox');
@@ -282,6 +172,11 @@
 
     const R = 46;
     const CIRCUMFERENCE = 2 * Math.PI * R;
+
+    function showAlert(msg) {
+      alertBox.textContent = msg;
+      alertBox.style.display = msg ? 'block' : 'none';
+    }
 
     function calculate() {
       const price = Math.max(0, parseFloat(priceEl.value) || 0);
@@ -299,9 +194,8 @@
       const isLoss = netProfit < 0;
       profitBox.classList.toggle('loss', isLoss);
       marginBox.classList.toggle('loss', isLoss);
-      alertBox.style.display = isLoss ? 'block' : 'none';
+      showAlert(isLoss ? '目前處於虧損狀態，可輸入目標毛利率後按「依毛利率反推售價」。' : '');
 
-      // 準備圖表區段（虧損時不把負數畫進圓餅）
       const segments = [
         { label: '進貨成本', value: cost, color: '#6366f1' },
         { label: '平台抽成', value: fee, color: '#f59e0b' },
@@ -312,16 +206,13 @@
       }
 
       const total = segments.reduce((sum, s) => sum + s.value, 0);
-
-      // 重繪 SVG 圓弧
       donutChart.innerHTML = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="#e5e7eb" stroke-width="20"></circle>`;
       legendEl.innerHTML = '';
 
       let offset = 0;
       segments.forEach((seg) => {
-        const pct = total > 0 ? (seg.value / total) : 0;
+        const pct = total > 0 ? seg.value / total : 0;
         const dash = pct * CIRCUMFERENCE;
-
         if (dash > 0) {
           const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           circle.setAttribute('cx', '60');
@@ -335,7 +226,6 @@
           donutChart.appendChild(circle);
           offset += dash;
         }
-
         const item = document.createElement('div');
         item.className = 'legend-item';
         item.innerHTML = `
@@ -343,22 +233,41 @@
             <span class="dot" style="background:${seg.color}"></span>
             <span>${seg.label}</span>
           </div>
-          <strong>NT$ ${Math.round(seg.value)} (${(pct * 100).toFixed(1)}%)</strong>
+          <strong>NT$ ${Math.round(seg.value).toLocaleString()} (${(pct * 100).toFixed(1)}%)</strong>
         `;
         legendEl.appendChild(item);
       });
     }
 
+    function reversePrice() {
+      const cost = Math.max(0, parseFloat(costEl.value) || 0);
+      const feeRate = Math.max(0, parseFloat(feeRateEl.value) || 0) / 100;
+      const shipping = Math.max(0, parseFloat(shippingEl.value) || 0);
+      const targetMargin = Math.max(0, parseFloat(targetMarginEl.value) || 0) / 100;
+
+      const denominator = 1 - feeRate - targetMargin;
+      if (denominator <= 0) {
+        showAlert('平台抽成 + 目標毛利率已達或超過 100%，無法反推合理售價。');
+        return;
+      }
+
+      const recommendedPrice = (cost + shipping) / denominator;
+      priceEl.value = Math.ceil(recommendedPrice);
+      calculate();
+      showAlert(`已依 ${targetMarginEl.value}% 目標毛利率反推建議售價（無條件進位至整數）。`);
+    }
+
     document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('reverseBtn').addEventListener('click', reversePrice);
     document.getElementById('resetBtn').addEventListener('click', () => {
       priceEl.value = 1000;
       costEl.value = 450;
       feeRateEl.value = 5;
       shippingEl.value = 60;
+      targetMarginEl.value = 30;
       calculate();
     });
 
-    // 載入頁面先算一次
     calculate();
   </script>
 </body>
