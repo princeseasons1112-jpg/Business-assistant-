@@ -25,203 +25,102 @@
       line-height: 1.5;
     }
     .container { max-width: 960px; margin: 0 auto; }
-
-    header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 20px;
-    }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
     .menu-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px;
+      border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 0.95rem; font-weight: 700; cursor: pointer;
     }
-    .badge {
-      background: #fef3c7;
-      color: #b45309;
-      font-size: 0.78rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
+    .badge { background: #fef3c7; color: #b45309; font-size: 0.78rem; padding: 2px 7px; border-radius: 999px; }
     header h1 { font-size: 1.55rem; font-weight: 700; }
     header p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
-
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
     @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-
     .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 22px;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+      background: var(--card); border-radius: 16px; padding: 22px;
+      border: 1px solid var(--border); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
     }
     .card h2 { font-size: 1.05rem; margin-bottom: 14px; }
-
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
     .field input {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.96rem;
-      outline: none;
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.96rem; outline: none;
     }
-    .field input:focus { border-color: var(--primary); }
-
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    button {
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    button { padding: 9px 12px; border-radius: 10px; border: none; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; flex: 1 1 45%; }
     .btn-secondary { background: #e5e7eb; color: var(--text); flex: 1 1 45%; }
     .btn-accent { background: var(--accent); color: #fff; flex: 1 1 100%; }
     .btn-save { background: #111827; color: #fff; flex: 1 1 100%; }
     .btn-ghost { background: #f3f4f6; color: var(--text); border: 1px solid var(--border); }
-
     .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .metric-box {
-      padding: 12px;
-      border-radius: 12px;
-      background: #f9fafb;
-      border: 1px solid var(--border);
-    }
+    .metric-box { padding: 12px; border-radius: 12px; background: #f9fafb; border: 1px solid var(--border); }
     .metric-box.loss { background: #fef2f2; border-color: #fecaca; color: var(--loss); }
     .metric-box .label { font-size: 0.82rem; color: var(--muted); }
     .metric-box.loss .label { color: #b91c1c; }
     .metric-box .value { font-size: 1.4rem; font-weight: 700; margin-top: 3px; }
-
     .alert {
-      display: none;
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      margin-bottom: 14px;
+      display: none; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+      padding: 9px 12px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 14px;
     }
-    .alert.info {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #bfdbfe;
-    }
-
+    .alert.info { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
     .chart-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
     svg.donut { width: 205px; height: 205px; transform: rotate(-90deg); }
     .legend { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 0.86rem; }
     .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .legend-left { display: flex; align-items: center; gap: 6px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-
     .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.42);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 40;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 40;
     }
     .backdrop.open { opacity: 1; pointer-events: auto; }
     .drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: min(360px, 88vw);
-      height: 100vh;
-      background: var(--card);
-      box-shadow: 12px 0 36px rgba(15, 23, 42, 0.18);
-      transform: translateX(-100%);
-      transition: transform 0.24s ease;
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      padding: 20px;
+      position: fixed; top: 0; left: 0; width: min(360px, 88vw); height: 100vh;
+      background: var(--card); box-shadow: 12px 0 36px rgba(15, 23, 42, 0.18);
+      transform: translateX(-100%); transition: transform 0.24s ease; z-index: 50;
+      display: flex; flex-direction: column; padding: 20px;
     }
     .drawer.open { transform: translateX(0); }
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .close-btn { background: #f3f4f6; color: var(--text); padding: 6px 10px; font-size: 0.85rem; }
     .history-toolbar { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
     .history-toolbar button { font-size: 0.8rem; padding: 6px 9px; }
-    .history-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-right: 2px;
-    }
-    .record-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      background: #fafafa;
-    }
+    .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .record-item { border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; background: #fafafa; }
     .record-item.pinned { background: #fffbeb; border-color: #fde68a; }
     .record-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .record-title { font-weight: 700; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pin-label { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; color: var(--pin); font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .pin-label { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; color: var(--pin); font-weight: 600; cursor: pointer; }
     .record-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
     .record-stats { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-top: 6px; }
     .record-actions { display: flex; gap: 6px; margin-top: 8px; }
     .record-actions button { padding: 5px 8px; font-size: 0.78rem; flex: 1; }
-    .empty-tip {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.86rem;
-      padding: 28px 10px;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-    }
+    .empty-tip { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 28px 10px; border: 1px dashed var(--border); border-radius: 12px; }
   </style>
 </head>
 <body>
-  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <div class="backdrop" id="backdrop" onclick="setDrawerOpen(false)"></div>
   <aside class="drawer" id="drawer" aria-label="歷史紀錄選單">
     <div class="drawer-head">
       <div>
         <h2 style="margin:0;">歷史與保存紀錄</h2>
         <span id="recordCount" style="font-size:0.8rem;color:var(--muted);">已保存 0 / 共 0 筆</span>
       </div>
-      <button class="close-btn" id="closeDrawerBtn">關閉</button>
+      <button class="close-btn" type="button" onclick="setDrawerOpen(false)">關閉</button>
     </div>
-
     <div class="history-toolbar">
-      <button class="btn-ghost" id="filterAllBtn">全部</button>
-      <button class="btn-ghost" id="filterPinnedBtn">只看已保存</button>
-      <button class="btn-ghost" id="clearUnpinnedBtn">清掉未保存</button>
+      <button class="btn-ghost" type="button" onclick="setFilter(false)">全部</button>
+      <button class="btn-ghost" type="button" onclick="setFilter(true)">只看已保存</button>
+      <button class="btn-ghost" type="button" onclick="clearUnpinned()">清掉未保存</button>
     </div>
-
     <div class="history-list" id="historyList"></div>
   </aside>
 
   <div class="container">
     <header>
-      <button class="menu-btn" id="openDrawerBtn" aria-expanded="false" aria-controls="drawer">
+      <button class="menu-btn" type="button" onclick="setDrawerOpen(true)">
         <span>☰ 紀錄</span>
         <span class="badge" id="pinnedBadge">已存 0</span>
       </button>
@@ -234,54 +133,27 @@
     <div class="grid">
       <section class="card">
         <h2>輸入成本與目標</h2>
-        <div class="field">
-          <label for="itemName">商品名稱（選填）</label>
-          <input type="text" id="itemName" placeholder="例如：保溫杯 500ml" />
-        </div>
-        <div class="field">
-          <label for="price">商品售價 (NT$)</label>
-          <input type="number" id="price" value="1000" min="0" step="1" />
-        </div>
-        <div class="field">
-          <label for="cost">進貨成本 (NT$)</label>
-          <input type="number" id="cost" value="450" min="0" step="1" />
-        </div>
-        <div class="field">
-          <label for="feeRate">平台抽成百分比 (%)</label>
-          <input type="number" id="feeRate" value="5" min="0" max="99.9" step="0.1" />
-        </div>
-        <div class="field">
-          <label for="shipping">運費 (NT$)</label>
-          <input type="number" id="shipping" value="60" min="0" step="1" />
-        </div>
-        <div class="field">
-          <label for="targetMargin">目標毛利率 (%)</label>
-          <input type="number" id="targetMargin" value="30" min="0" max="99.9" step="0.1" />
-        </div>
-
+        <div class="field"><label for="itemName">商品名稱（選填）</label><input type="text" id="itemName" placeholder="例如：保溫杯 500ml" /></div>
+        <div class="field"><label for="price">商品售價 (NT$)</label><input type="number" id="price" value="1000" min="0" step="1" oninput="calculate()" /></div>
+        <div class="field"><label for="cost">進貨成本 (NT$)</label><input type="number" id="cost" value="450" min="0" step="1" oninput="calculate()" /></div>
+        <div class="field"><label for="feeRate">平台抽成百分比 (%)</label><input type="number" id="feeRate" value="5" min="0" max="99.9" step="0.1" oninput="calculate()" /></div>
+        <div class="field"><label for="shipping">運費 (NT$)</label><input type="number" id="shipping" value="60" min="0" step="1" oninput="calculate()" /></div>
+        <div class="field"><label for="targetMargin">目標毛利率 (%)</label><input type="number" id="targetMargin" value="30" min="0" max="99.9" step="0.1" /></div>
         <div class="btn-group">
-          <button class="btn-primary" id="calcBtn">計算利潤</button>
-          <button class="btn-secondary" id="resetBtn">重設</button>
-          <button class="btn-accent" id="reverseBtn">依毛利率反推售價</button>
-          <button class="btn-save" id="saveRecordBtn">存入歷史紀錄</button>
+          <button class="btn-primary" type="button" id="calcBtn" onclick="calculate()">計算利潤</button>
+          <button class="btn-secondary" type="button" onclick="resetForm()">重設</button>
+          <button class="btn-accent" type="button" onclick="reversePrice()">依毛利率反推售價</button>
+          <button class="btn-save" type="button" onclick="saveCurrentRecord()">存入歷史紀錄</button>
         </div>
       </section>
 
       <section class="card">
         <h2>利潤與成本結構</h2>
         <div id="alertBox" class="alert"></div>
-
         <div class="metrics">
-          <div class="metric-box" id="profitBox">
-            <div class="label">淨利潤</div>
-            <div class="value" id="netProfitText">NT$ 0</div>
-          </div>
-          <div class="metric-box" id="marginBox">
-            <div class="label">實際毛利率</div>
-            <div class="value" id="marginText">0%</div>
-          </div>
+          <div class="metric-box" id="profitBox"><div class="label">淨利潤</div><div class="value" id="netProfitText">NT$ 0</div></div>
+          <div class="metric-box" id="marginBox"><div class="label">實際毛利率</div><div class="value" id="marginText">0%</div></div>
         </div>
-
         <div class="chart-wrap">
           <svg class="donut" viewBox="0 0 120 120" id="donutChart">
             <circle cx="60" cy="60" r="46" fill="none" stroke="#e5e7eb" stroke-width="20"></circle>
@@ -293,257 +165,205 @@
   </div>
 
   <script>
-    (function () {
-      const STORAGE_KEY = 'ecom_profit_records_v1';
-      const R = 46;
-      const CIRCUMFERENCE = 2 * Math.PI * R;
-      const SVG_NS = 'http://www.w3.org/2000/svg';
+    const STORAGE_KEY = 'ecom_profit_records_v1';
+    const R = 46;
+    const CIRCUMFERENCE = 2 * Math.PI * R;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    let memoryFallback = [];
+    let records = loadRecords();
+    let onlyPinned = false;
 
-      const drawer = document.getElementById('drawer');
-      const backdrop = document.getElementById('backdrop');
-      const openDrawerBtn = document.getElementById('openDrawerBtn');
-      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    function setDrawerOpen(isOpen) {
+      document.getElementById('drawer').classList.toggle('open', isOpen);
+      document.getElementById('backdrop').classList.toggle('open', isOpen);
+    }
 
-      const itemNameEl = document.getElementById('itemName');
-      const priceEl = document.getElementById('price');
-      const costEl = document.getElementById('cost');
-      const feeRateEl = document.getElementById('feeRate');
-      const shippingEl = document.getElementById('shipping');
-      const targetMarginEl = document.getElementById('targetMargin');
+    function readNum(id) {
+      const n = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(n) ? Math.max(0, n) : 0;
+    }
 
-      const netProfitText = document.getElementById('netProfitText');
-      const marginText = document.getElementById('marginText');
-      const profitBox = document.getElementById('profitBox');
-      const marginBox = document.getElementById('marginBox');
-      const alertBox = document.getElementById('alertBox');
-      const donutChart = document.getElementById('donutChart');
-      const legendEl = document.getElementById('legend');
-      const historyListEl = document.getElementById('historyList');
-      const recordCountEl = document.getElementById('recordCount');
-      const pinnedBadge = document.getElementById('pinnedBadge');
+    function showAlert(msg, type) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg || '';
+      box.className = type === 'info' ? 'alert info' : 'alert';
+      box.style.display = msg ? 'block' : 'none';
+    }
 
-      let memoryFallback = [];
-      let records = loadRecords();
-      let onlyPinned = false;
+    function createSvgCircle(attrs) {
+      const c = document.createElementNS(SVG_NS, 'circle');
+      Object.keys(attrs).forEach((k) => c.setAttribute(k, String(attrs[k])));
+      return c;
+    }
 
-      function setDrawerOpen(isOpen) {
-        drawer.classList.toggle('open', isOpen);
-        backdrop.classList.toggle('open', isOpen);
-        openDrawerBtn.setAttribute('aria-expanded', String(isOpen));
-      }
+    function calculate(customMessage) {
+      const price = readNum('price');
+      const cost = readNum('cost');
+      const feeRate = readNum('feeRate');
+      const shipping = readNum('shipping');
+      const fee = price * (feeRate / 100);
+      const netProfit = price - cost - fee - shipping;
+      const margin = price > 0 ? (netProfit / price) * 100 : 0;
 
-      function loadRecords() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : [];
-        } catch {
-          return memoryFallback;
+      document.getElementById('netProfitText').textContent = 'NT$ ' + Math.round(netProfit).toLocaleString();
+      document.getElementById('marginText').textContent = margin.toFixed(1) + '%';
+
+      const isLoss = netProfit < 0;
+      document.getElementById('profitBox').classList.toggle('loss', isLoss);
+      document.getElementById('marginBox').classList.toggle('loss', isLoss);
+
+      if (customMessage) showAlert(customMessage, 'info');
+      else if (isLoss) showAlert('目前處於虧損狀態，可輸入目標毛利率後按「依毛利率反推售價」。');
+      else showAlert('');
+
+      const segments = [
+        { label: '進貨成本', value: cost, color: '#6366f1' },
+        { label: '平台抽成', value: fee, color: '#f59e0b' },
+        { label: '運費', value: shipping, color: '#0ea5e9' },
+      ];
+      if (!isLoss) segments.push({ label: '淨利潤', value: netProfit, color: '#10b981' });
+
+      const total = segments.reduce((sum, s) => sum + s.value, 0);
+      const svg = document.getElementById('donutChart');
+      const legend = document.getElementById('legend');
+      svg.innerHTML = '';
+      svg.appendChild(createSvgCircle({ cx: 60, cy: 60, r: R, fill: 'none', stroke: '#e5e7eb', 'stroke-width': 20 }));
+      legend.innerHTML = '';
+
+      let offset = 0;
+      segments.forEach((seg) => {
+        const pct = total > 0 ? seg.value / total : 0;
+        const dash = pct * CIRCUMFERENCE;
+        if (dash > 0) {
+          svg.appendChild(createSvgCircle({
+            cx: 60, cy: 60, r: R, fill: 'none', stroke: seg.color,
+            'stroke-width': 20, 'stroke-dasharray': dash + ' ' + CIRCUMFERENCE, 'stroke-dashoffset': -offset,
+          }));
+          offset += dash;
         }
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = '<div class="legend-left"><span class="dot" style="background:' + seg.color + '"></span><span>' + seg.label + '</span></div><strong>NT$ ' + Math.round(seg.value).toLocaleString() + ' (' + (pct * 100).toFixed(1) + '%)</strong>';
+        legend.appendChild(item);
+      });
+    }
+
+    function reversePrice() {
+      const cost = readNum('cost');
+      const feeRate = readNum('feeRate') / 100;
+      const shipping = readNum('shipping');
+      const targetMargin = readNum('targetMargin') / 100;
+      const denominator = 1 - feeRate - targetMargin;
+      if (denominator <= 0) {
+        showAlert('平台抽成 + 目標毛利率已達或超過 100%，無法反推合理售價。');
+        return;
       }
+      const recommended = Math.ceil((cost + shipping) / denominator);
+      document.getElementById('price').value = String(recommended);
+      calculate('已依 ' + document.getElementById('targetMargin').value + '% 目標毛利率反推建議售價為 NT$ ' + recommended.toLocaleString() + '。');
+    }
 
-      function saveRecordsToStorage() {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-        } catch {
-          memoryFallback = records.slice();
-        }
+    function resetForm() {
+      document.getElementById('itemName').value = '';
+      document.getElementById('price').value = '1000';
+      document.getElementById('cost').value = '450';
+      document.getElementById('feeRate').value = '5';
+      document.getElementById('shipping').value = '60';
+      document.getElementById('targetMargin').value = '30';
+      calculate();
+    }
+
+    function loadRecords() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return memoryFallback;
       }
+    }
 
-      function showAlert(msg, type) {
-        alertBox.textContent = msg || '';
-        alertBox.className = type === 'info' ? 'alert info' : 'alert';
-        alertBox.style.display = msg ? 'block' : 'none';
+    function saveRecordsToStorage() {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+      catch (e) { memoryFallback = records.slice(); }
+    }
+
+    function escapeText(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function saveCurrentRecord() {
+      const price = readNum('price');
+      const cost = readNum('cost');
+      const feeRate = readNum('feeRate');
+      const shipping = readNum('shipping');
+      const targetMargin = readNum('targetMargin');
+      const netProfit = price - cost - price * (feeRate / 100) - shipping;
+      const margin = price > 0 ? (netProfit / price) * 100 : 0;
+      const now = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
+      const rawName = (document.getElementById('itemName').value || '').trim();
+      const name = rawName || ('試算 ' + now + '（售價 ' + price + '）');
+
+      records.unshift({
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        name, price, cost, feeRate, shipping, targetMargin, netProfit, margin, pinned: true, savedAt: now,
+      });
+      saveRecordsToStorage();
+      renderRecords();
+      setDrawerOpen(true);
+    }
+
+    function setFilter(pinnedOnly) { onlyPinned = pinnedOnly; renderRecords(); }
+    function togglePin(id, checked) {
+      const rec = records.find((r) => r.id === id);
+      if (rec) { rec.pinned = checked; saveRecordsToStorage(); renderRecords(); }
+    }
+    function loadRecord(id) {
+      const rec = records.find((r) => r.id === id);
+      if (!rec) return;
+      document.getElementById('itemName').value = rec.name;
+      document.getElementById('price').value = String(rec.price);
+      document.getElementById('cost').value = String(rec.cost);
+      document.getElementById('feeRate').value = String(rec.feeRate);
+      document.getElementById('shipping').value = String(rec.shipping);
+      document.getElementById('targetMargin').value = String(rec.targetMargin || 30);
+      calculate();
+      setDrawerOpen(false);
+    }
+    function deleteRecord(id) {
+      records = records.filter((r) => r.id !== id);
+      saveRecordsToStorage();
+      renderRecords();
+    }
+    function clearUnpinned() {
+      records = records.filter((r) => r.pinned);
+      saveRecordsToStorage();
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const visible = onlyPinned ? records.filter((r) => r.pinned) : records;
+      const pinnedCount = records.filter((r) => r.pinned).length;
+      document.getElementById('recordCount').textContent = '已保存 ' + pinnedCount + ' / 共 ' + records.length + ' 筆';
+      document.getElementById('pinnedBadge').textContent = '已存 ' + pinnedCount;
+      const list = document.getElementById('historyList');
+      if (visible.length === 0) {
+        list.innerHTML = '<div class="empty-tip">' + (onlyPinned ? '目前沒有勾選保存的紀錄' : '尚無歷史紀錄') + '</div>';
+        return;
       }
+      list.innerHTML = visible.map((r) => (
+        '<div class="record-item ' + (r.pinned ? 'pinned' : '') + '">' +
+          '<div class="record-top"><div class="record-title">' + escapeText(r.name) + '</div>' +
+          '<label class="pin-label"><input type="checkbox" ' + (r.pinned ? 'checked' : '') + ' onchange="togglePin(\'' + r.id + '\', this.checked)" />保存</label></div>' +
+          '<div class="record-meta">售價 ' + r.price + ' · 成本 ' + r.cost + ' · 抽成 ' + r.feeRate + '% · 運費 ' + r.shipping + ' · ' + r.savedAt + '</div>' +
+          '<div class="record-stats"><span style="color:' + (r.netProfit < 0 ? '#ef4444' : '#059669') + '">淨利 NT$ ' + Math.round(r.netProfit).toLocaleString() + '</span><span>毛利 ' + Number(r.margin).toFixed(1) + '%</span></div>' +
+          '<div class="record-actions"><button class="btn-ghost" type="button" onclick="loadRecord(\'' + r.id + '\')">載入</button><button class="btn-ghost" type="button" onclick="deleteRecord(\'' + r.id + '\')">刪除</button></div>' +
+        '</div>'
+      )).join('');
+    }
 
-      function readNum(el) {
-        const n = parseFloat(el.value);
-        return Number.isFinite(n) ? Math.max(0, n) : 0;
-      }
+    calculate();
+    renderRecords();
+  </script>
+</body>
+</html>
 
-      function getMetrics() {
-        const price = readNum(priceEl);
-        const cost = readNum(costEl);
-        const feeRate = readNum(feeRateEl);
-        const shipping = readNum(shippingEl);
-        const targetMargin = readNum(targetMarginEl);
-        const fee = price * (feeRate / 100);
-        const netProfit = price - cost - fee - shipping;
-        const margin = price > 0 ? (netProfit / price) * 100 : 0;
-        return { price, cost, feeRate, shipping, targetMargin, fee, netProfit, margin };
-      }
-
-      function createSvgCircle(attrs) {
-        const c = document.createElementNS(SVG_NS, 'circle');
-        Object.entries(attrs).forEach(([k, v]) => c.setAttribute(k, String(v)));
-        return c;
-      }
-
-      function calculate(customMessage) {
-        const { cost, fee, shipping, netProfit, margin } = getMetrics();
-        netProfitText.textContent = `NT$ ${Math.round(netProfit).toLocaleString()}`;
-        marginText.textContent = `${margin.toFixed(1)}%`;
-
-        const isLoss = netProfit < 0;
-        profitBox.classList.toggle('loss', isLoss);
-        marginBox.classList.toggle('loss', isLoss);
-
-        if (customMessage) {
-          showAlert(customMessage, 'info');
-        } else if (isLoss) {
-          showAlert('目前處於虧損狀態，可輸入目標毛利率後按「依毛利率反推售價」。');
-        } else {
-          showAlert('');
-        }
-
-        const segments = [
-          { label: '進貨成本', value: cost, color: '#6366f1' },
-          { label: '平台抽成', value: fee, color: '#f59e0b' },
-          { label: '運費', value: shipping, color: '#0ea5e9' },
-        ];
-        if (!isLoss) segments.push({ label: '淨利潤', value: netProfit, color: '#10b981' });
-
-        const total = segments.reduce((sum, s) => sum + s.value, 0);
-
-        while (donutChart.firstChild) donutChart.removeChild(donutChart.firstChild);
-        donutChart.appendChild(
-          createSvgCircle({ cx: 60, cy: 60, r: R, fill: 'none', stroke: '#e5e7eb', 'stroke-width': 20 })
-        );
-        legendEl.innerHTML = '';
-
-        let offset = 0;
-        segments.forEach((seg) => {
-          const pct = total > 0 ? seg.value / total : 0;
-          const dash = pct * CIRCUMFERENCE;
-          if (dash > 0) {
-            donutChart.appendChild(
-              createSvgCircle({
-                cx: 60,
-                cy: 60,
-                r: R,
-                fill: 'none',
-                stroke: seg.color,
-                'stroke-width': 20,
-                'stroke-dasharray': `${dash} ${CIRCUMFERENCE}`,
-                'stroke-dashoffset': -offset,
-              })
-            );
-            offset += dash;
-          }
-          const item = document.createElement('div');
-          item.className = 'legend-item';
-          item.innerHTML = `
-            <div class="legend-left">
-              <span class="dot" style="background:${seg.color}"></span>
-              <span>${seg.label}</span>
-            </div>
-            <strong>NT$ ${Math.round(seg.value).toLocaleString()} (${(pct * 100).toFixed(1)}%)</strong>
-          `;
-          legendEl.appendChild(item);
-        });
-      }
-
-      function reversePrice() {
-        const cost = readNum(costEl);
-        const feeRate = readNum(feeRateEl) / 100;
-        const shipping = readNum(shippingEl);
-        const targetMargin = readNum(targetMarginEl) / 100;
-        const denominator = 1 - feeRate - targetMargin;
-
-        if (denominator <= 0) {
-          showAlert('平台抽成 + 目標毛利率已達或超過 100%，無法反推合理售價。');
-          return;
-        }
-
-        const recommended = Math.ceil((cost + shipping) / denominator);
-        priceEl.value = String(recommended);
-        calculate(`已依 ${targetMarginEl.value}% 目標毛利率反推建議售價為 NT$ ${recommended.toLocaleString()}。`);
-      }
-
-      function saveCurrentRecord() {
-        const m = getMetrics();
-        const now = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
-        const name = (itemNameEl.value || '').trim() || `試算 ${now}（售價 ${m.price}）`;
-
-        records.unshift({
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          name,
-          price: m.price,
-          cost: m.cost,
-          feeRate: m.feeRate,
-          shipping: m.shipping,
-          targetMargin: m.targetMargin,
-          netProfit: m.netProfit,
-          margin: m.margin,
-          pinned: true,
-          savedAt: now,
-        });
-        saveRecordsToStorage();
-        renderRecords();
-        setDrawerOpen(true);
-      }
-
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, (ch) => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-        }[ch]));
-      }
-
-      function renderRecords() {
-        const visible = onlyPinned ? records.filter((r) => r.pinned) : records;
-        const pinnedCount = records.filter((r) => r.pinned).length;
-        recordCountEl.textContent = `已保存 ${pinnedCount} / 共 ${records.length} 筆`;
-        pinnedBadge.textContent = `已存 ${pinnedCount}`;
-
-        if (visible.length === 0) {
-          historyListEl.innerHTML = `<div class="empty-tip">${onlyPinned ? '目前沒有勾選保存的紀錄' : '尚無歷史紀錄'}</div>`;
-          return;
-        }
-
-        historyListEl.innerHTML = visible.map((r) => `
-          <div class="record-item ${r.pinned ? 'pinned' : ''}">
-            <div class="record-top">
-              <div class="record-title" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div>
-              <label class="pin-label">
-                <input type="checkbox" data-action="pin" data-id="${r.id}" ${r.pinned ? 'checked' : ''} />
-                保存
-              </label>
-            </div>
-            <div class="record-meta">售價 ${r.price} · 成本 ${r.cost} · 抽成 ${r.feeRate}% · 運費 ${r.shipping} · ${r.savedAt}</div>
-            <div class="record-stats">
-              <span style="color:${r.netProfit < 0 ? '#ef4444' : '#059669'}">淨利 NT$ ${Math.round(r.netProfit).toLocaleString()}</span>
-              <span>毛利 ${Number(r.margin).toFixed(1)}%</span>
-            </div>
-            <div class="record-actions">
-              <button class="btn-ghost" data-action="load" data-id="${r.id}">載入</button>
-              <button class="btn-ghost" data-action="delete" data-id="${r.id}">刪除</button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      openDrawerBtn.addEventListener('click', () => setDrawerOpen(true));
-      closeDrawerBtn.addEventListener('click', () => setDrawerOpen(false));
-      backdrop.addEventListener('click', () => setDrawerOpen(false));
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawerOpen(false); });
-
-      historyListEl.addEventListener('click', (e) => {
-        const target = e.target.closest('[data-action]');
-        if (!target) return;
-        const { action, id } = target.dataset;
-        const rec = records.find((r) => r.id === id);
-        if (!rec) return;
-
-        if (action === 'load') {
-          itemNameEl.value = rec.name;
-          priceEl.value = String(rec.price);
-          costEl.value = String(rec.cost);
-          feeRateEl.value = String(rec.feeRate);
-          shippingEl.value = String(rec.shipping);
-          targetMarginEl.value = String(rec.targetMargin ?? 30);
-          calculate();
-          setDrawerOpen(false);
-        } else if (action === 'delete') {
-          records = records.filter((r) => r.id !== id);
-          saveRecordsToStorage();
-          renderRecords();
-   
