@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>電商利潤計算機（含歷史與保存選單）</title>
+  <title>電商利潤計算機（左上角紀錄抽屜）</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -24,29 +24,47 @@
       padding: 24px 16px;
       line-height: 1.5;
     }
-    .container { max-width: 1240px; margin: 0 auto; }
-    header { margin-bottom: 20px; }
-    header h1 { font-size: 1.65rem; font-weight: 700; }
-    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .container { max-width: 960px; margin: 0 auto; }
 
-    .layout {
-      display: grid;
-      grid-template-columns: 310px 1fr 330px;
-      gap: 18px;
-      align-items: start;
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
     }
-    @media (max-width: 1060px) {
-      .layout { grid-template-columns: 1fr 1fr; }
-      .history-panel { grid-column: 1 / -1; }
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      flex-shrink: 0;
     }
-    @media (max-width: 720px) {
-      .layout { grid-template-columns: 1fr; }
+    .menu-btn:hover { background: #f9fafb; }
+    .badge {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
+    header h1 { font-size: 1.55rem; font-weight: 700; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--card);
       border-radius: 16px;
-      padding: 20px;
+      padding: 22px;
       border: 1px solid var(--border);
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
     }
@@ -66,17 +84,17 @@
 
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     button {
-      padding: 9px 11px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: none;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
     }
     .btn-primary { background: var(--primary); color: #fff; flex: 1 1 45%; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); flex: 1 1 45%; }
     .btn-accent { background: var(--accent); color: #fff; flex: 1 1 100%; }
     .btn-save { background: #111827; color: #fff; flex: 1 1 100%; }
-    .btn-secondary { background: #e5e7eb; color: var(--text); flex: 1 1 45%; }
     .btn-ghost { background: #f3f4f6; color: var(--text); border: 1px solid var(--border); }
 
     .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -89,7 +107,7 @@
     .metric-box.loss { background: #fef2f2; border-color: #fecaca; color: var(--loss); }
     .metric-box .label { font-size: 0.82rem; color: var(--muted); }
     .metric-box.loss .label { color: #b91c1c; }
-    .metric-box .value { font-size: 1.35rem; font-weight: 700; margin-top: 3px; }
+    .metric-box .value { font-size: 1.4rem; font-weight: 700; margin-top: 3px; }
 
     .alert {
       display: none;
@@ -103,32 +121,68 @@
     }
 
     .chart-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-    svg.donut { width: 200px; height: 200px; transform: rotate(-90deg); }
+    svg.donut { width: 205px; height: 205px; transform: rotate(-90deg); }
     .legend { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 0.86rem; }
     .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .legend-left { display: flex; align-items: center; gap: 6px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-    /* 右側紀錄選單 */
-    .history-header {
+    /* 左上角滑出抽屜與遮罩 */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 40;
+    }
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: min(360px, 88vw);
+      height: 100vh;
+      background: var(--card);
+      box-shadow: 12px 0 36px rgba(15, 23, 42, 0.18);
+      transform: translateX(-100%);
+      transition: transform 0.24s ease;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .close-btn {
+      background: #f3f4f6;
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.85rem;
     }
     .history-toolbar {
       display: flex;
       gap: 6px;
-      margin-bottom: 12px;
+      margin: 12px 0;
       flex-wrap: wrap;
     }
+    .history-toolbar button { font-size: 0.8rem; padding: 6px 9px; }
     .history-list {
+      flex: 1;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 540px;
-      overflow-y: auto;
       padding-right: 2px;
     }
     .record-item {
@@ -137,19 +191,11 @@
       padding: 11px 12px;
       background: #fafafa;
     }
-    .record-item.pinned {
-      background: #fffbeb;
-      border-color: #fde68a;
-    }
-    .record-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .record-item.pinned { background: #fffbeb; border-color: #fde68a; }
+    .record-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .record-title {
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -162,31 +208,18 @@
       color: var(--pin);
       font-weight: 600;
       cursor: pointer;
-      user-select: none;
       flex-shrink: 0;
     }
-    .record-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .record-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
     .record-stats {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       margin-top: 6px;
     }
-    .record-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .record-actions button {
-      padding: 5px 8px;
-      font-size: 0.78rem;
-      flex: 1;
-    }
+    .record-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .record-actions button { padding: 5px 8px; font-size: 0.78rem; flex: 1; }
     .empty-tip {
       text-align: center;
       color: var(--muted);
@@ -198,14 +231,39 @@
   </style>
 </head>
 <body>
+  <!-- 遮罩與左上角抽屜選單 -->
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" aria-label="歷史紀錄選單">
+    <div class="drawer-head">
+      <div>
+        <h2 style="margin:0;">歷史與保存紀錄</h2>
+        <span id="recordCount" style="font-size:0.8rem;color:var(--muted);">已保存 0 / 共 0 筆</span>
+      </div>
+      <button class="close-btn" id="closeDrawerBtn">關閉</button>
+    </div>
+
+    <div class="history-toolbar">
+      <button class="btn-ghost" id="filterAllBtn">全部</button>
+      <button class="btn-ghost" id="filterPinnedBtn">只看已保存</button>
+      <button class="btn-ghost" id="clearUnpinnedBtn">清掉未保存</button>
+    </div>
+
+    <div class="history-list" id="historyList"></div>
+  </aside>
+
   <div class="container">
     <header>
-      <h1>電商利潤計算機</h1>
-      <p>支援毛利率反推售價、原生 SVG 成本圖表，以及側邊歷史紀錄與保存（自動存於本機瀏覽器）</p>
+      <button class="menu-btn" id="openDrawerBtn" aria-expanded="false" aria-controls="drawer">
+        <span>☰ 紀錄</span>
+        <span class="badge" id="pinnedBadge">已存 0</span>
+      </button>
+      <div>
+        <h1>電商利潤計算機</h1>
+        <p>點左上角「紀錄」可滑出歷史選單，勾選要保存的試算結果</p>
+      </div>
     </header>
 
-    <div class="layout">
-      <!-- 左：輸入區 -->
+    <div class="grid">
       <section class="card">
         <h2>輸入成本與目標</h2>
         <div class="field">
@@ -241,7 +299,6 @@
         </div>
       </section>
 
-      <!-- 中：結果與圖表 -->
       <section class="card">
         <h2>利潤與成本結構</h2>
         <div id="alertBox" class="alert"></div>
@@ -264,22 +321,6 @@
           <div class="legend" id="legend"></div>
         </div>
       </section>
-
-      <!-- 右：歷史與保存選單 -->
-      <aside class="card history-panel">
-        <div class="history-header">
-          <h2 style="margin-bottom:0;">歷史紀錄</h2>
-          <span id="recordCount" style="font-size:0.82rem;color:var(--muted);">0 筆</span>
-        </div>
-
-        <div class="history-toolbar">
-          <button class="btn-ghost" id="filterAllBtn">全部</button>
-          <button class="btn-ghost" id="filterPinnedBtn">只看已保存</button>
-          <button class="btn-ghost" id="clearUnpinnedBtn">清掉未保存</button>
-        </div>
-
-        <div class="history-list" id="historyList"></div>
-      </aside>
     </div>
   </div>
 
@@ -287,6 +328,11 @@
     const STORAGE_KEY = 'ecom_profit_records_v1';
     const R = 46;
     const CIRCUMFERENCE = 2 * Math.PI * R;
+
+    const drawer = document.getElementById('drawer');
+    const backdrop = document.getElementById('backdrop');
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
 
     const itemNameEl = document.getElementById('itemName');
     const priceEl = document.getElementById('price');
@@ -304,9 +350,23 @@
     const legendEl = document.getElementById('legend');
     const historyListEl = document.getElementById('historyList');
     const recordCountEl = document.getElementById('recordCount');
+    const pinnedBadge = document.getElementById('pinnedBadge');
 
     let records = loadRecords();
     let onlyPinned = false;
+
+    function setDrawerOpen(isOpen) {
+      drawer.classList.toggle('open', isOpen);
+      backdrop.classList.toggle('open', isOpen);
+      openDrawerBtn.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    openDrawerBtn.addEventListener('click', () => setDrawerOpen(true));
+    closeDrawerBtn.addEventListener('click', () => setDrawerOpen(false));
+    backdrop.addEventListener('click', () => setDrawerOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    });
 
     function loadRecords() {
       try {
@@ -332,17 +392,14 @@
       const feeRate = Math.max(0, parseFloat(feeRateEl.value) || 0);
       const shipping = Math.max(0, parseFloat(shippingEl.value) || 0);
       const targetMargin = Math.max(0, parseFloat(targetMarginEl.value) || 0);
-
       const fee = price * (feeRate / 100);
       const netProfit = price - cost - fee - shipping;
       const margin = price > 0 ? (netProfit / price) * 100 : 0;
-
       return { price, cost, feeRate, shipping, targetMargin, fee, netProfit, margin };
     }
 
     function calculate() {
       const { price, cost, fee, shipping, netProfit, margin } = getMetrics();
-
       netProfitText.textContent = `NT$ ${Math.round(netProfit).toLocaleString()}`;
       marginText.textContent = `${margin.toFixed(1)}%`;
 
@@ -356,9 +413,7 @@
         { label: '平台抽成', value: fee, color: '#f59e0b' },
         { label: '運費', value: shipping, color: '#0ea5e9' },
       ];
-      if (!isLoss) {
-        segments.push({ label: '淨利潤', value: netProfit, color: '#10b981' });
-      }
+      if (!isLoss) segments.push({ label: '淨利潤', value: netProfit, color: '#10b981' });
 
       const total = segments.reduce((sum, s) => sum + s.value, 0);
       donutChart.innerHTML = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="#e5e7eb" stroke-width="20"></circle>`;
@@ -399,13 +454,11 @@
       const feeRate = Math.max(0, parseFloat(feeRateEl.value) || 0) / 100;
       const shipping = Math.max(0, parseFloat(shippingEl.value) || 0);
       const targetMargin = Math.max(0, parseFloat(targetMarginEl.value) || 0) / 100;
-
       const denominator = 1 - feeRate - targetMargin;
       if (denominator <= 0) {
         showAlert('平台抽成 + 目標毛利率已達或超過 100%，無法反推合理售價。');
         return;
       }
-
       priceEl.value = Math.ceil((cost + shipping) / denominator);
       calculate();
       showAlert(`已依 ${targetMarginEl.value}% 目標毛利率反推建議售價。`);
@@ -415,7 +468,6 @@
       const m = getMetrics();
       const now = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
       const name = (itemNameEl.value || '').trim() || `試算 ${now}（售價 ${m.price}）`;
-
       records.unshift({
         id: String(Date.now()),
         name,
@@ -426,21 +478,26 @@
         targetMargin: m.targetMargin,
         netProfit: m.netProfit,
         margin: m.margin,
-        pinned: true, // 預設勾選保存，可隨時取消
+        pinned: true,
         savedAt: now,
       });
-
       saveRecordsToStorage();
       renderRecords();
+      setDrawerOpen(true);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
 
     function renderRecords() {
       const visible = onlyPinned ? records.filter((r) => r.pinned) : records;
       const pinnedCount = records.filter((r) => r.pinned).length;
       recordCountEl.textContent = `已保存 ${pinnedCount} / 共 ${records.length} 筆`;
+      pinnedBadge.textContent = `已存 ${pinnedCount}`;
 
       if (visible.length === 0) {
-        historyListEl.innerHTML = `<div class="empty-tip">${onlyPinned ? '目前沒有勾選保存的紀錄' : '尚無歷史紀錄，按左側「存入歷史紀錄」即可保存'}</div>`;
+        historyListEl.innerHTML = `<div class="empty-tip">${onlyPinned ? '目前沒有勾選保存的紀錄' : '尚無歷史紀錄'}</div>`;
         return;
       }
 
@@ -466,10 +523,6 @@
       `).join('');
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    }
-
     historyListEl.addEventListener('click', (e) => {
       const target = e.target.closest('[data-action]');
       if (!target) return;
@@ -485,6 +538,7 @@
         shippingEl.value = rec.shipping;
         targetMarginEl.value = rec.targetMargin ?? 30;
         calculate();
+        setDrawerOpen(false);
       } else if (action === 'delete') {
         records = records.filter((r) => r.id !== id);
         saveRecordsToStorage();
@@ -511,26 +565,4 @@
       costEl.value = 450;
       feeRateEl.value = 5;
       shippingEl.value = 60;
-      targetMarginEl.value = 30;
-      calculate();
-    });
-
-    document.getElementById('filterAllBtn').addEventListener('click', () => {
-      onlyPinned = false;
-      renderRecords();
-    });
-    document.getElementById('filterPinnedBtn').addEventListener('click', () => {
-      onlyPinned = true;
-      renderRecords();
-    });
-    document.getElementById('clearUnpinnedBtn').addEventListener('click', () => {
-      records = records.filter((r) => r.pinned);
-      saveRecordsToStorage();
-      renderRecords();
-    });
-
-    calculate();
-    renderRecords();
-  </script>
-</body>
-</html>
+      targetMarginEl.
