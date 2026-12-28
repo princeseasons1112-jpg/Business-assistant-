@@ -379,4 +379,171 @@
       }
 
       function calculate(customMessage) {
-        const {
+        const { cost, fee, shipping, netProfit, margin } = getMetrics();
+        netProfitText.textContent = `NT$ ${Math.round(netProfit).toLocaleString()}`;
+        marginText.textContent = `${margin.toFixed(1)}%`;
+
+        const isLoss = netProfit < 0;
+        profitBox.classList.toggle('loss', isLoss);
+        marginBox.classList.toggle('loss', isLoss);
+
+        if (customMessage) {
+          showAlert(customMessage, 'info');
+        } else if (isLoss) {
+          showAlert('目前處於虧損狀態，可輸入目標毛利率後按「依毛利率反推售價」。');
+        } else {
+          showAlert('');
+        }
+
+        const segments = [
+          { label: '進貨成本', value: cost, color: '#6366f1' },
+          { label: '平台抽成', value: fee, color: '#f59e0b' },
+          { label: '運費', value: shipping, color: '#0ea5e9' },
+        ];
+        if (!isLoss) segments.push({ label: '淨利潤', value: netProfit, color: '#10b981' });
+
+        const total = segments.reduce((sum, s) => sum + s.value, 0);
+
+        while (donutChart.firstChild) donutChart.removeChild(donutChart.firstChild);
+        donutChart.appendChild(
+          createSvgCircle({ cx: 60, cy: 60, r: R, fill: 'none', stroke: '#e5e7eb', 'stroke-width': 20 })
+        );
+        legendEl.innerHTML = '';
+
+        let offset = 0;
+        segments.forEach((seg) => {
+          const pct = total > 0 ? seg.value / total : 0;
+          const dash = pct * CIRCUMFERENCE;
+          if (dash > 0) {
+            donutChart.appendChild(
+              createSvgCircle({
+                cx: 60,
+                cy: 60,
+                r: R,
+                fill: 'none',
+                stroke: seg.color,
+                'stroke-width': 20,
+                'stroke-dasharray': `${dash} ${CIRCUMFERENCE}`,
+                'stroke-dashoffset': -offset,
+              })
+            );
+            offset += dash;
+          }
+          const item = document.createElement('div');
+          item.className = 'legend-item';
+          item.innerHTML = `
+            <div class="legend-left">
+              <span class="dot" style="background:${seg.color}"></span>
+              <span>${seg.label}</span>
+            </div>
+            <strong>NT$ ${Math.round(seg.value).toLocaleString()} (${(pct * 100).toFixed(1)}%)</strong>
+          `;
+          legendEl.appendChild(item);
+        });
+      }
+
+      function reversePrice() {
+        const cost = readNum(costEl);
+        const feeRate = readNum(feeRateEl) / 100;
+        const shipping = readNum(shippingEl);
+        const targetMargin = readNum(targetMarginEl) / 100;
+        const denominator = 1 - feeRate - targetMargin;
+
+        if (denominator <= 0) {
+          showAlert('平台抽成 + 目標毛利率已達或超過 100%，無法反推合理售價。');
+          return;
+        }
+
+        const recommended = Math.ceil((cost + shipping) / denominator);
+        priceEl.value = String(recommended);
+        calculate(`已依 ${targetMarginEl.value}% 目標毛利率反推建議售價為 NT$ ${recommended.toLocaleString()}。`);
+      }
+
+      function saveCurrentRecord() {
+        const m = getMetrics();
+        const now = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
+        const name = (itemNameEl.value || '').trim() || `試算 ${now}（售價 ${m.price}）`;
+
+        records.unshift({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          price: m.price,
+          cost: m.cost,
+          feeRate: m.feeRate,
+          shipping: m.shipping,
+          targetMargin: m.targetMargin,
+          netProfit: m.netProfit,
+          margin: m.margin,
+          pinned: true,
+          savedAt: now,
+        });
+        saveRecordsToStorage();
+        renderRecords();
+        setDrawerOpen(true);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        }[ch]));
+      }
+
+      function renderRecords() {
+        const visible = onlyPinned ? records.filter((r) => r.pinned) : records;
+        const pinnedCount = records.filter((r) => r.pinned).length;
+        recordCountEl.textContent = `已保存 ${pinnedCount} / 共 ${records.length} 筆`;
+        pinnedBadge.textContent = `已存 ${pinnedCount}`;
+
+        if (visible.length === 0) {
+          historyListEl.innerHTML = `<div class="empty-tip">${onlyPinned ? '目前沒有勾選保存的紀錄' : '尚無歷史紀錄'}</div>`;
+          return;
+        }
+
+        historyListEl.innerHTML = visible.map((r) => `
+          <div class="record-item ${r.pinned ? 'pinned' : ''}">
+            <div class="record-top">
+              <div class="record-title" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div>
+              <label class="pin-label">
+                <input type="checkbox" data-action="pin" data-id="${r.id}" ${r.pinned ? 'checked' : ''} />
+                保存
+              </label>
+            </div>
+            <div class="record-meta">售價 ${r.price} · 成本 ${r.cost} · 抽成 ${r.feeRate}% · 運費 ${r.shipping} · ${r.savedAt}</div>
+            <div class="record-stats">
+              <span style="color:${r.netProfit < 0 ? '#ef4444' : '#059669'}">淨利 NT$ ${Math.round(r.netProfit).toLocaleString()}</span>
+              <span>毛利 ${Number(r.margin).toFixed(1)}%</span>
+            </div>
+            <div class="record-actions">
+              <button class="btn-ghost" data-action="load" data-id="${r.id}">載入</button>
+              <button class="btn-ghost" data-action="delete" data-id="${r.id}">刪除</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      openDrawerBtn.addEventListener('click', () => setDrawerOpen(true));
+      closeDrawerBtn.addEventListener('click', () => setDrawerOpen(false));
+      backdrop.addEventListener('click', () => setDrawerOpen(false));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawerOpen(false); });
+
+      historyListEl.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const { action, id } = target.dataset;
+        const rec = records.find((r) => r.id === id);
+        if (!rec) return;
+
+        if (action === 'load') {
+          itemNameEl.value = rec.name;
+          priceEl.value = String(rec.price);
+          costEl.value = String(rec.cost);
+          feeRateEl.value = String(rec.feeRate);
+          shippingEl.value = String(rec.shipping);
+          targetMarginEl.value = String(rec.targetMargin ?? 30);
+          calculate();
+          setDrawerOpen(false);
+        } else if (action === 'delete') {
+          records = records.filter((r) => r.id !== id);
+          saveRecordsToStorage();
+          renderRecords();
+   
