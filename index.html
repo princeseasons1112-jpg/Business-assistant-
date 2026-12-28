@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>電商利潤計算機（支援反推售價）</title>
+  <title>電商利潤計算機（含歷史與保存選單）</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -12,7 +12,8 @@
       --muted: #6b7280;
       --border: #e5e7eb;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+      --accent: #0f766e;
+      --pin: #d97706;
       --loss: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -20,88 +21,197 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 32px 16px;
+      padding: 24px 16px;
       line-height: 1.5;
     }
-    .container { max-width: 940px; margin: 0 auto; }
-    header { margin-bottom: 24px; }
-    header h1 { font-size: 1.75rem; font-weight: 700; }
-    header p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header { margin-bottom: 20px; }
+    header h1 { font-size: 1.65rem; font-weight: 700; }
+    header p { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr 330px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr 1fr; }
+      .history-panel { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
     .card {
       background: var(--card);
       border-radius: 16px;
-      padding: 24px;
+      padding: 20px;
       border: 1px solid var(--border);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
     }
-    .card h2 { font-size: 1.1rem; margin-bottom: 16px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; }
     .field input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       outline: none;
     }
     .field input:focus { border-color: var(--primary); }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     button {
-      flex: 1 1 140px;
-      padding: 11px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
       border: none;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-accent { background: #0f766e; color: #fff; }
-    .btn-accent:hover { background: #115e59; }
-    .btn-secondary { background: #e5e7eb; color: var(--text); }
-    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1 1 45%; }
+    .btn-accent { background: var(--accent); color: #fff; flex: 1 1 100%; }
+    .btn-save { background: #111827; color: #fff; flex: 1 1 100%; }
+    .btn-secondary { background: #e5e7eb; color: var(--text); flex: 1 1 45%; }
+    .btn-ghost { background: #f3f4f6; color: var(--text); border: 1px solid var(--border); }
+
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .metric-box {
-      padding: 14px;
+      padding: 12px;
       border-radius: 12px;
       background: #f9fafb;
       border: 1px solid var(--border);
     }
     .metric-box.loss { background: #fef2f2; border-color: #fecaca; color: var(--loss); }
-    .metric-box .label { font-size: 0.85rem; color: var(--muted); }
+    .metric-box .label { font-size: 0.82rem; color: var(--muted); }
     .metric-box.loss .label { color: #b91c1c; }
-    .metric-box .value { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+    .metric-box .value { font-size: 1.35rem; font-weight: 700; margin-top: 3px; }
+
     .alert {
       display: none;
       background: #fef2f2;
       color: #b91c1c;
       border: 1px solid #fecaca;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
-      font-size: 0.9rem;
-      margin-bottom: 16px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
     }
-    .chart-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-    svg.donut { width: 210px; height: 210px; transform: rotate(-90deg); }
-    .legend { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 0.9rem; }
-    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .legend-left { display: flex; align-items: center; gap: 8px; }
+
+    .chart-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    svg.donut { width: 200px; height: 200px; transform: rotate(-90deg); }
+    .legend { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 0.86rem; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .legend-left { display: flex; align-items: center; gap: 6px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* 右側紀錄選單 */
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .history-toolbar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .record-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fafafa;
+    }
+    .record-item.pinned {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .record-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .record-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pin-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--pin);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .record-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .record-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .record-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .record-actions button {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      flex: 1;
+    }
+    .empty-tip {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding: 28px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>電商利潤計算機</h1>
-      <p>支援「售價算利潤」與「目標毛利率反推售價」雙向試算</p>
+      <p>支援毛利率反推售價、原生 SVG 成本圖表，以及側邊歷史紀錄與保存（自動存於本機瀏覽器）</p>
     </header>
 
-    <div class="grid">
+    <div class="layout">
+      <!-- 左：輸入區 -->
       <section class="card">
         <h2>輸入成本與目標</h2>
+        <div class="field">
+          <label for="itemName">商品名稱（選填）</label>
+          <input type="text" id="itemName" placeholder="例如：保溫杯 500ml" />
+        </div>
         <div class="field">
           <label for="price">商品售價 (NT$)</label>
           <input type="number" id="price" value="1000" min="0" step="1" />
@@ -119,17 +229,19 @@
           <input type="number" id="shipping" value="60" min="0" step="1" />
         </div>
         <div class="field">
-          <label for="targetMargin">目標毛利率 (%) — 按「反推售價」會自動更新上方售價</label>
+          <label for="targetMargin">目標毛利率 (%)</label>
           <input type="number" id="targetMargin" value="30" min="0" max="99" step="0.1" />
         </div>
 
         <div class="btn-group">
           <button class="btn-primary" id="calcBtn">計算利潤</button>
-          <button class="btn-accent" id="reverseBtn">依毛利率反推售價</button>
           <button class="btn-secondary" id="resetBtn">重設</button>
+          <button class="btn-accent" id="reverseBtn">依毛利率反推售價</button>
+          <button class="btn-save" id="saveRecordBtn">存入歷史紀錄</button>
         </div>
       </section>
 
+      <!-- 中：結果與圖表 -->
       <section class="card">
         <h2>利潤與成本結構</h2>
         <div id="alertBox" class="alert"></div>
@@ -152,10 +264,31 @@
           <div class="legend" id="legend"></div>
         </div>
       </section>
+
+      <!-- 右：歷史與保存選單 -->
+      <aside class="card history-panel">
+        <div class="history-header">
+          <h2 style="margin-bottom:0;">歷史紀錄</h2>
+          <span id="recordCount" style="font-size:0.82rem;color:var(--muted);">0 筆</span>
+        </div>
+
+        <div class="history-toolbar">
+          <button class="btn-ghost" id="filterAllBtn">全部</button>
+          <button class="btn-ghost" id="filterPinnedBtn">只看已保存</button>
+          <button class="btn-ghost" id="clearUnpinnedBtn">清掉未保存</button>
+        </div>
+
+        <div class="history-list" id="historyList"></div>
+      </aside>
     </div>
   </div>
 
   <script>
+    const STORAGE_KEY = 'ecom_profit_records_v1';
+    const R = 46;
+    const CIRCUMFERENCE = 2 * Math.PI * R;
+
+    const itemNameEl = document.getElementById('itemName');
     const priceEl = document.getElementById('price');
     const costEl = document.getElementById('cost');
     const feeRateEl = document.getElementById('feeRate');
@@ -169,24 +302,46 @@
     const alertBox = document.getElementById('alertBox');
     const donutChart = document.getElementById('donutChart');
     const legendEl = document.getElementById('legend');
+    const historyListEl = document.getElementById('historyList');
+    const recordCountEl = document.getElementById('recordCount');
 
-    const R = 46;
-    const CIRCUMFERENCE = 2 * Math.PI * R;
+    let records = loadRecords();
+    let onlyPinned = false;
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecordsToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
 
     function showAlert(msg) {
       alertBox.textContent = msg;
       alertBox.style.display = msg ? 'block' : 'none';
     }
 
-    function calculate() {
+    function getMetrics() {
       const price = Math.max(0, parseFloat(priceEl.value) || 0);
       const cost = Math.max(0, parseFloat(costEl.value) || 0);
       const feeRate = Math.max(0, parseFloat(feeRateEl.value) || 0);
       const shipping = Math.max(0, parseFloat(shippingEl.value) || 0);
+      const targetMargin = Math.max(0, parseFloat(targetMarginEl.value) || 0);
 
       const fee = price * (feeRate / 100);
       const netProfit = price - cost - fee - shipping;
       const margin = price > 0 ? (netProfit / price) * 100 : 0;
+
+      return { price, cost, feeRate, shipping, targetMargin, fee, netProfit, margin };
+    }
+
+    function calculate() {
+      const { price, cost, fee, shipping, netProfit, margin } = getMetrics();
 
       netProfitText.textContent = `NT$ ${Math.round(netProfit).toLocaleString()}`;
       marginText.textContent = `${margin.toFixed(1)}%`;
@@ -251,15 +406,107 @@
         return;
       }
 
-      const recommendedPrice = (cost + shipping) / denominator;
-      priceEl.value = Math.ceil(recommendedPrice);
+      priceEl.value = Math.ceil((cost + shipping) / denominator);
       calculate();
-      showAlert(`已依 ${targetMarginEl.value}% 目標毛利率反推建議售價（無條件進位至整數）。`);
+      showAlert(`已依 ${targetMarginEl.value}% 目標毛利率反推建議售價。`);
     }
+
+    function saveCurrentRecord() {
+      const m = getMetrics();
+      const now = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
+      const name = (itemNameEl.value || '').trim() || `試算 ${now}（售價 ${m.price}）`;
+
+      records.unshift({
+        id: String(Date.now()),
+        name,
+        price: m.price,
+        cost: m.cost,
+        feeRate: m.feeRate,
+        shipping: m.shipping,
+        targetMargin: m.targetMargin,
+        netProfit: m.netProfit,
+        margin: m.margin,
+        pinned: true, // 預設勾選保存，可隨時取消
+        savedAt: now,
+      });
+
+      saveRecordsToStorage();
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const visible = onlyPinned ? records.filter((r) => r.pinned) : records;
+      const pinnedCount = records.filter((r) => r.pinned).length;
+      recordCountEl.textContent = `已保存 ${pinnedCount} / 共 ${records.length} 筆`;
+
+      if (visible.length === 0) {
+        historyListEl.innerHTML = `<div class="empty-tip">${onlyPinned ? '目前沒有勾選保存的紀錄' : '尚無歷史紀錄，按左側「存入歷史紀錄」即可保存'}</div>`;
+        return;
+      }
+
+      historyListEl.innerHTML = visible.map((r) => `
+        <div class="record-item ${r.pinned ? 'pinned' : ''}">
+          <div class="record-top">
+            <div class="record-title" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div>
+            <label class="pin-label">
+              <input type="checkbox" data-action="pin" data-id="${r.id}" ${r.pinned ? 'checked' : ''} />
+              保存
+            </label>
+          </div>
+          <div class="record-meta">售價 ${r.price} · 成本 ${r.cost} · 抽成 ${r.feeRate}% · 運費 ${r.shipping} · ${r.savedAt}</div>
+          <div class="record-stats">
+            <span style="color:${r.netProfit < 0 ? '#ef4444' : '#059669'}">淨利 NT$ ${Math.round(r.netProfit).toLocaleString()}</span>
+            <span>毛利 ${Number(r.margin).toFixed(1)}%</span>
+          </div>
+          <div class="record-actions">
+            <button class="btn-ghost" data-action="load" data-id="${r.id}">載入</button>
+            <button class="btn-ghost" data-action="delete" data-id="${r.id}">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    historyListEl.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const { action, id } = target.dataset;
+      const rec = records.find((r) => r.id === id);
+      if (!rec) return;
+
+      if (action === 'load') {
+        itemNameEl.value = rec.name;
+        priceEl.value = rec.price;
+        costEl.value = rec.cost;
+        feeRateEl.value = rec.feeRate;
+        shippingEl.value = rec.shipping;
+        targetMarginEl.value = rec.targetMargin ?? 30;
+        calculate();
+      } else if (action === 'delete') {
+        records = records.filter((r) => r.id !== id);
+        saveRecordsToStorage();
+        renderRecords();
+      }
+    });
+
+    historyListEl.addEventListener('change', (e) => {
+      const target = e.target;
+      if (target.dataset.action !== 'pin') return;
+      const rec = records.find((r) => r.id === target.dataset.id);
+      if (!rec) return;
+      rec.pinned = target.checked;
+      saveRecordsToStorage();
+      renderRecords();
+    });
 
     document.getElementById('calcBtn').addEventListener('click', calculate);
     document.getElementById('reverseBtn').addEventListener('click', reversePrice);
+    document.getElementById('saveRecordBtn').addEventListener('click', saveCurrentRecord);
     document.getElementById('resetBtn').addEventListener('click', () => {
+      itemNameEl.value = '';
       priceEl.value = 1000;
       costEl.value = 450;
       feeRateEl.value = 5;
@@ -268,7 +515,22 @@
       calculate();
     });
 
+    document.getElementById('filterAllBtn').addEventListener('click', () => {
+      onlyPinned = false;
+      renderRecords();
+    });
+    document.getElementById('filterPinnedBtn').addEventListener('click', () => {
+      onlyPinned = true;
+      renderRecords();
+    });
+    document.getElementById('clearUnpinnedBtn').addEventListener('click', () => {
+      records = records.filter((r) => r.pinned);
+      saveRecordsToStorage();
+      renderRecords();
+    });
+
     calculate();
+    renderRecords();
   </script>
 </body>
 </html>
