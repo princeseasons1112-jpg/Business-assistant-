@@ -1,389 +1,365 @@
-```html
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>電商利潤計算機</title>
-    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- 引入 Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-</head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>電商利潤計算機</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --cost: #6366f1;
+      --fee: #f59e0b;
+      --ship: #0ea5e9;
+      --profit: #10b981;
+      --loss: #ef4444;
+    }
 
-    <!-- 頁首區塊 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                    </svg>
-                </div>
-                <h1 class="text-xl font-bold text-slate-900 tracking-tight">電商利潤計算機</h1>
-            </div>
-            <span class="text-xs sm:text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">台幣 (NT$) 計價</span>
-        </div>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #d1d5db; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+    }
+    .metric-box.loss {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: var(--loss);
+    }
+    .metric-box .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .metric-box.loss .label { color: #b91c1c; }
+    .metric-box .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .alert {
+      display: none;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    /* 原生 SVG 甜甜圈圖 */
+    .chart-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    svg.donut {
+      width: 210px;
+      height: 210px;
+      transform: rotate(-90deg);
+    }
+
+    .legend {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>電商利潤計算機</h1>
+      <p>純原生 HTML/CSS/SVG，無須網路或外部套件即可即時計算與繪圖</p>
     </header>
 
-    <!-- 主內容區 -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-
-            <!-- 左側：輸入欄位卡片 -->
-            <section class="lg:col-span-5">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7">
-                    <div class="mb-6">
-                        <h2 class="text-lg font-bold text-slate-900">成本與定價參數</h2>
-                        <p class="text-sm text-slate-500 mt-1">請輸入您的商品售價與各項費用，按下計算查看獲利結構。</p>
-                    </div>
-
-                    <form id="calculatorForm" class="space-y-5" novalidate>
-                        <!-- 商品售價 -->
-                        <div>
-                            <label for="sellingPrice" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                商品售價 (NT$)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">NT$</span>
-                                <input type="number" id="sellingPrice" min="0" step="1" value="1000" required
-                                    class="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                            </div>
-                        </div>
-
-                        <!-- 進貨成本 -->
-                        <div>
-                            <label for="costPrice" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                進貨成本 (NT$)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">NT$</span>
-                                <input type="number" id="costPrice" min="0" step="1" value="450" required
-                                    class="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                            </div>
-                        </div>
-
-                        <!-- 平台抽成百分比 -->
-                        <div>
-                            <label for="commissionRate" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                平台抽成百分比 (%)
-                            </label>
-                            <div class="relative">
-                                <input type="number" id="commissionRate" min="0" max="100" step="0.1" value="5" required
-                                    class="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                                <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 font-medium">%</span>
-                            </div>
-                        </div>
-
-                        <!-- 運費 -->
-                        <div>
-                            <label for="shippingFee" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                運費 (NT$)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium">NT$</span>
-                                <input type="number" id="shippingFee" min="0" step="1" value="60" required
-                                    class="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                            </div>
-                        </div>
-
-                        <!-- 錯誤提示訊息框 -->
-                        <div id="errorMessage" class="hidden rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-600 font-medium"></div>
-
-                        <!-- 操作按鈕 -->
-                        <div class="pt-2 flex flex-col sm:flex-row gap-3">
-                            <button type="submit"
-                                class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition duration-150 flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                </svg>
-                                計算利潤
-                            </button>
-                            <button type="button" id="resetBtn"
-                                class="sm:w-28 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 font-semibold py-3 px-4 rounded-xl transition duration-150">
-                                重設
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </section>
-
-            <!-- 右側：結果與視覺化圖表 -->
-            <section class="lg:col-span-7 space-y-6">
-
-                <!-- 核心指標卡片 (淨利潤 & 毛利率) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                    <!-- 淨利潤卡片 -->
-                    <div id="netProfitCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-colors duration-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-sm font-semibold text-slate-500">預估淨利潤</span>
-                            <span id="profitBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">獲利</span>
-                        </div>
-                        <div id="netProfitDisplay" class="text-3xl sm:text-4xl font-bold text-emerald-600 tracking-tight">
-                            NT$ 440
-                        </div>
-                        <p class="text-xs text-slate-400 mt-2">售價 - 進貨成本 - 平台抽成 - 運費</p>
-                    </div>
-
-                    <!-- 毛利率卡片 -->
-                    <div id="marginCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 transition-colors duration-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-sm font-semibold text-slate-500">毛利率</span>
-                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                            </svg>
-                        </div>
-                        <div id="marginDisplay" class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                            44.0%
-                        </div>
-                        <p class="text-xs text-slate-400 mt-2">(淨利潤 ÷ 售價) × 100%</p>
-                    </div>
-                </div>
-
-                <!-- 虧損警示橫幅 (預設隱藏) -->
-                <div id="lossAlert" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3">
-                    <svg class="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                    </svg>
-                    <div>
-                        <h3 class="text-sm font-bold text-red-800">目前定價處於虧損狀態！</h3>
-                        <p id="lossAlertText" class="text-sm text-red-600 mt-0.5">總成本已超過商品售價，建議提高售價或降低成本與運費支出。</p>
-                    </div>
-                </div>
-
-                <!-- 圖表與明細卡片 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7">
-                    <h2 class="text-lg font-bold text-slate-900 mb-5">成本結構與利潤佔比</h2>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                        <!-- 圓餅圖容器 -->
-                        <div class="relative w-full h-64 flex items-center justify-center">
-                            <canvas id="costChart"></canvas>
-                        </div>
-
-                        <!-- 金額明細列表 -->
-                        <div class="space-y-3 text-sm">
-                            <div class="flex items-center justify-between py-2 border-b border-slate-100">
-                                <span class="text-slate-600 flex items-center gap-2">
-                                    <span class="w-3 h-3 rounded-full bg-indigo-500"></span>進貨成本
-                                </span>
-                                <span id="detailCost" class="font-semibold text-slate-900">NT$ 450</span>
-                            </div>
-                            <div class="flex items-center justify-between py-2 border-b border-slate-100">
-                                <span class="text-slate-600 flex items-center gap-2">
-                                    <span class="w-3 h-3 rounded-full bg-amber-500"></span>平台抽成 (<span id="detailRate">5</span>%)
-                                </span>
-                                <span id="detailCommission" class="font-semibold text-slate-900">NT$ 50</span>
-                            </div>
-                            <div class="flex items-center justify-between py-2 border-b border-slate-100">
-                                <span class="text-slate-600 flex items-center gap-2">
-                                    <span class="w-3 h-3 rounded-full bg-sky-500"></span>運費支出
-                                </span>
-                                <span id="detailShipping" class="font-semibold text-slate-900">NT$ 60</span>
-                            </div>
-                            <div class="flex items-center justify-between py-2 border-b border-slate-200 bg-slate-50 px-3 rounded-lg">
-                                <span class="font-semibold text-slate-700">總成本合計</span>
-                                <span id="detailTotalCost" class="font-bold text-slate-900">NT$ 560</span>
-                            </div>
-                            <div class="flex items-center justify-between pt-1 px-1">
-                                <span class="text-slate-700 font-semibold flex items-center gap-2">
-                                    <span id="profitDot" class="w-3 h-3 rounded-full bg-emerald-500"></span>淨利潤
-                                </span>
-                                <span id="detailNetProfit" class="font-bold text-emerald-600">NT$ 440</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </section>
+    <div class="grid">
+      <!-- 左側輸入區 -->
+      <section class="card">
+        <h2>輸入成本參數</h2>
+        <div class="field">
+          <label for="price">商品售價 (NT$)</label>
+          <input type="number" id="price" value="1000" min="0" />
         </div>
-    </main>
+        <div class="field">
+          <label for="cost">進貨成本 (NT$)</label>
+          <input type="number" id="cost" value="450" min="0" />
+        </div>
+        <div class="field">
+          <label for="feeRate">平台抽成百分比 (%)</label>
+          <input type="number" id="feeRate" value="5" min="0" max="100" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="shipping">運費 (NT$)</label>
+          <input type="number" id="shipping" value="60" min="0" />
+        </div>
+        <div class="btn-group">
+          <button class="btn-primary" id="calcBtn">計算利潤</button>
+          <button class="btn-secondary" id="resetBtn">重設</button>
+        </div>
+      </section>
 
-    <!-- 頁尾 -->
-    <footer class="py-6 text-center text-xs text-slate-400">
-        © 2026 電商利潤計算機 — 數值僅供定價參考，實際費用請依各電商平台最新公告為準。
-    </footer>
+      <!-- 右側結果與圖表區 -->
+      <section class="card">
+        <h2>利潤與成本結構</h2>
+        <div id="alertBox" class="alert">目前處於虧損狀態，請檢視售價或成本結構。</div>
 
-    <script>
-        // 取得 DOM 元素
-        const form = document.getElementById('calculatorForm');
-        const sellingPriceInput = document.getElementById('sellingPrice');
-        const costPriceInput = document.getElementById('costPrice');
-        const commissionRateInput = document.getElementById('commissionRate');
-        const shippingFeeInput = document.getElementById('shippingFee');
-        const resetBtn = document.getElementById('resetBtn');
-        const errorMessage = document.getElementById('errorMessage');
+        <div class="metrics">
+          <div class="metric-box" id="profitBox">
+            <div class="label">淨利潤</div>
+            <div class="value" id="netProfitText">NT$ 0</div>
+          </div>
+          <div class="metric-box" id="marginBox">
+            <div class="label">毛利率</div>
+            <div class="value" id="marginText">0%</div>
+          </div>
+        </div>
 
-        const netProfitCard = document.getElementById('netProfitCard');
-        const profitBadge = document.getElementById('profitBadge');
-        const netProfitDisplay = document.getElementById('netProfitDisplay');
-        const marginDisplay = document.getElementById('marginDisplay');
-        const lossAlert = document.getElementById('lossAlert');
-        const lossAlertText = document.getElementById('lossAlertText');
+        <div class="chart-wrap">
+          <svg class="donut" viewBox="0 0 120 120" id="donutChart">
+            <!-- 底圈 -->
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#e5e7eb" stroke-width="20"></circle>
+          </svg>
+          <div class="legend" id="legend"></div>
+        </div>
+      </section>
+    </div>
+  </div>
 
-        const detailCost = document.getElementById('detailCost');
-        const detailRate = document.getElementById('detailRate');
-        const detailCommission = document.getElementById('detailCommission');
-        const detailShipping = document.getElementById('detailShipping');
-        const detailTotalCost = document.getElementById('detailTotalCost');
-        const detailNetProfit = document.getElementById('detailNetProfit');
-        const profitDot = document.getElementById('profitDot');
+  <script>
+    const priceEl = document.getElementById('price');
+    const costEl = document.getElementById('cost');
+    const feeRateEl = document.getElementById('feeRate');
+    const shippingEl = document.getElementById('shipping');
+    const netProfitText = document.getElementById('netProfitText');
+    const marginText = document.getElementById('marginText');
+    const profitBox = document.getElementById('profitBox');
+    const marginBox = document.getElementById('marginBox');
+    const alertBox = document.getElementById('alertBox');
+    const donutChart = document.getElementById('donutChart');
+    const legendEl = document.getElementById('legend');
 
-        // 預設範例值
-        const DEFAULT_VALUES = {
-            sellingPrice: 1000,
-            costPrice: 450,
-            commissionRate: 5,
-            shippingFee: 60
-        };
+    const R = 46;
+    const CIRCUMFERENCE = 2 * Math.PI * R;
 
-        // 儲存 Chart.js 實例
-        let costChartInstance = null;
+    function calculate() {
+      const price = Math.max(0, parseFloat(priceEl.value) || 0);
+      const cost = Math.max(0, parseFloat(costEl.value) || 0);
+      const feeRate = Math.max(0, parseFloat(feeRateEl.value) || 0);
+      const shipping = Math.max(0, parseFloat(shippingEl.value) || 0);
 
-        /**
-         * 格式化新台幣金額
-         * @param {number} value 
-         * @returns {string}
-         */
-        function formatCurrency(value) {
-            const rounded = Math.round(value);
-            return (rounded < 0 ? '-NT$ ' : 'NT$ ') + Math.abs(rounded).toLocaleString('zh-TW');
+      const fee = price * (feeRate / 100);
+      const netProfit = price - cost - fee - shipping;
+      const margin = price > 0 ? (netProfit / price) * 100 : 0;
+
+      netProfitText.textContent = `NT$ ${Math.round(netProfit).toLocaleString()}`;
+      marginText.textContent = `${margin.toFixed(1)}%`;
+
+      const isLoss = netProfit < 0;
+      profitBox.classList.toggle('loss', isLoss);
+      marginBox.classList.toggle('loss', isLoss);
+      alertBox.style.display = isLoss ? 'block' : 'none';
+
+      // 準備圖表區段（虧損時不把負數畫進圓餅）
+      const segments = [
+        { label: '進貨成本', value: cost, color: '#6366f1' },
+        { label: '平台抽成', value: fee, color: '#f59e0b' },
+        { label: '運費', value: shipping, color: '#0ea5e9' },
+      ];
+      if (!isLoss) {
+        segments.push({ label: '淨利潤', value: netProfit, color: '#10b981' });
+      }
+
+      const total = segments.reduce((sum, s) => sum + s.value, 0);
+
+      // 重繪 SVG 圓弧
+      donutChart.innerHTML = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="#e5e7eb" stroke-width="20"></circle>`;
+      legendEl.innerHTML = '';
+
+      let offset = 0;
+      segments.forEach((seg) => {
+        const pct = total > 0 ? (seg.value / total) : 0;
+        const dash = pct * CIRCUMFERENCE;
+
+        if (dash > 0) {
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', '60');
+          circle.setAttribute('cy', '60');
+          circle.setAttribute('r', String(R));
+          circle.setAttribute('fill', 'none');
+          circle.setAttribute('stroke', seg.color);
+          circle.setAttribute('stroke-width', '20');
+          circle.setAttribute('stroke-dasharray', `${dash} ${CIRCUMFERENCE}`);
+          circle.setAttribute('stroke-dashoffset', String(-offset));
+          donutChart.appendChild(circle);
+          offset += dash;
         }
 
-        /**
-         * 顯示錯誤訊息
-         * @param {string} msg 
-         */
-        function showError(msg) {
-            errorMessage.textContent = msg;
-            errorMessage.classList.remove('hidden');
-        }
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = `
+          <div class="legend-left">
+            <span class="dot" style="background:${seg.color}"></span>
+            <span>${seg.label}</span>
+          </div>
+          <strong>NT$ ${Math.round(seg.value)} (${(pct * 100).toFixed(1)}%)</strong>
+        `;
+        legendEl.appendChild(item);
+      });
+    }
 
-        /**
-         * 隱藏錯誤訊息
-         */
-        function hideError() {
-            errorMessage.classList.add('hidden');
-        }
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      priceEl.value = 1000;
+      costEl.value = 450;
+      feeRateEl.value = 5;
+      shippingEl.value = 60;
+      calculate();
+    });
 
-        /**
-         * 更新 Chart.js 甜甜圈圖
-         * @param {number} costPrice 
-         * @param {number} commissionFee 
-         * @param {number} shippingFee 
-         * @param {number} netProfit 
-         */
-        function updateChart(costPrice, commissionFee, shippingFee, netProfit) {
-            const ctx = document.getElementById('costChart').getContext('2d');
-            const isLoss = netProfit < 0;
-
-            let labels = ['進貨成本', '平台抽成', '運費'];
-            let data = [costPrice, commissionFee, shippingFee];
-            let backgroundColors = ['#6366f1', '#f59e0b', '#0ea5e9']; // Indigo, Amber, Sky
-
-            if (!isLoss) {
-                labels.push('淨利潤');
-                data.push(netProfit);
-                backgroundColors.push('#10b981'); // Emerald
-            }
-
-            // 檢查是否所有數值皆為 0
-            const total = data.reduce((sum, val) => sum + val, 0);
-            if (total === 0) {
-                labels = ['尚無數據'];
-                data = [1];
-                backgroundColors = ['#e2e8f0'];
-            }
-
-            if (costChartInstance) {
-                costChartInstance.destroy();
-            }
-
-            costChartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: data,
-                        backgroundColor: backgroundColors,
-                        borderWidth: 2,
-                        borderColor: '#ffffff',
-                        hoverOffset: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '62%',
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 16,
-                                usePointStyle: true,
-                                pointStyle: 'circle',
-                                font: {
-                                    family: 'Inter, Noto Sans TC, sans-serif',
-                                    size: 12
-                                }
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    if (total === 0) return ' 請輸入大於 0 的金額';
-                                    const label = context.label || '';
-                                    const val = context.raw || 0;
-                                    const percentage = ((val / total) * 100).toFixed(1);
-                                    return ` ${label}: NT$ ${Math.round(val).toLocaleString('zh-TW')} (${percentage}%)`;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        /**
-         * 執行計算並更新畫面
-         */
-        function calculateProfit() {
-            hideError();
-
-            const sellingPrice = parseFloat(sellingPriceInput.value);
-            const costPrice = parseFloat(costPriceInput.value);
-            const commissionRate = parseFloat(commissionRateInput.value);
-            const shippingFee = parseFloat(shippingFeeInput.value);
-
-            // 基本驗證
-            if (isNaN(sellingPrice) || isNaN(costPrice) || isNaN(commissionRate) || isNaN(shippingFee)) {
-                showError('請完整填寫所有數值欄位。');
-                return;
-            }
-            if (sellingPrice <= 0) {
-                showError('商品售價必須大於 0 才能計算毛利率。');
-                return;
-            }
-            if (costPrice < 0 || commissionRate < 0 || shippingFee < 0) {
-                showError('成本、抽成比例與運費不可為負數。');
-                return;
-            }
-            if (commissionRate > 100) {
-                showError('平台抽成百分比不可超過 100%。');
-            
+    // 載入頁面先算一次
+    calculate();
+  </script>
+</body>
+</html>
